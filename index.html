@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Northern Logistics API - Interactive Sandbox</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        h1, h2 {
+            color: #1a3b5d;
+            border-bottom: 2px solid #e1e8ed;
+            padding-bottom: 10px;
+        }
+        .container {
+            background: #fff;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #5a7184;
+        }
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+            font-size: 14px;
+        }
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        pre {
+            background-color: #2d3748;
+            color: #f7fafc;
+            padding: 1rem;
+            border-radius: 4px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            font-family: "SF Mono", "Fira Code", "Fira Mono", "Roboto Mono", monospace;
+        }
+        .success {
+            border-left: 5px solid #28a745;
+        }
+        .error {
+            border-left: 5px solid #dc3545;
+            color: #ffcdd2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Northern Logistics API Sandbox</h1>
+        <p>Test the SDK directly in your browser. The API call is mocked for this demo.</p>
+
+        <div class="form-group">
+            <label for="apiKey">API Key</label>
+            <input type="text" id="apiKey" value="your-secret-api-key">
+        </div>
+
+        <div class="form-group">
+            <label for="customerData">Customer Data (JSON)</label>
+            <textarea id="customerData">{
+    "customer_id": "CUST-456",
+    "tenure_months": 12,
+    "monthly_shipments": 15,
+    "shipping_complaints": 0,
+    "is_premium_member": true
+}</textarea>
+        </div>
+
+        <button id="getPredictionBtn">Get Prediction</button>
+
+        <h2>Result</h2>
+        <pre id="result" class=""></pre>
+    </div>
+
+    <script>
+        /**
+         * @class LogisticsAPI
+         * @description A JavaScript SDK for interacting with the Northern Logistics API.
+         */
+        class LogisticsAPI {
+            /**
+             * @param {string} apiKey - Your API key for the Northern Logistics API.
+             */
+            constructor(apiKey) {
+                if (!apiKey) {
+                    throw new Error('API key is required.');
+                }
+                this.apiKey = apiKey;
+                // Base URL is not needed for the mock
+            }
+
+            /**
+             * Predicts customer churn based on customer data. (MOCKED FOR DEMO)
+             * @param {object} customerData - An object containing customer data.
+             * @param {string} customerData.customer_id - The ID of the customer.
+             * @returns {Promise<object>} A promise that resolves with the churn prediction.
+             */
+            async predictChurn(customerData) {
+                console.log("Using mocked predictChurn for demo.");
+
+                if (!customerData || typeof customerData !== 'object' || !customerData.customer_id) {
+                    throw new Error('Invalid customer data. A customer object with a customer_id is required.');
+                }
+
+                // Simulate network delay
+                await new Promise(resolve => setTimeout(resolve, 500));
+
+                // Mock success response for a specific API key
+                if (this.apiKey === 'your-secret-api-key') {
+                    console.log("Simulating a successful API call.");
+                    return {
+                        customer_id: customerData.customer_id,
+                        churn_probability: 0.18,
+                        risk_level: "Low",
+                        analysis_timestamp: new Date().toISOString()
+                    };
+                } else {
+                    // Mock error response for any other key
+                    console.log("Simulating a failed API call (invalid key).");
+                    throw new Error('API Error: Invalid API Key - The provided API key is not valid for this demo.');
+                }
+            }
+        }
+
+        // --- Sandbox UI Logic ---
+
+        const getPredictionBtn = document.getElementById('getPredictionBtn');
+        const apiKeyInput = document.getElementById('apiKey');
+        const customerDataInput = document.getElementById('customerData');
+        const resultPre = document.getElementById('result');
+
+        getPredictionBtn.addEventListener('click', async () => {
+            const apiKey = apiKeyInput.value;
+            let customerData;
+
+            resultPre.textContent = 'Loading...';
+            resultPre.className = '';
+
+            try {
+                // 1. Parse customer data from textarea
+                try {
+                    customerData = JSON.parse(customerDataInput.value);
+                } catch (e) {
+                    throw new Error("Invalid JSON in Customer Data field.");
+                }
+
+                // 2. Instantiate the SDK
+                const api = new LogisticsAPI(apiKey);
+
+                // 3. Call the prediction method
+                const prediction = await api.predictChurn(customerData);
+
+                // 4. Display success result
+                resultPre.textContent = JSON.stringify(prediction, null, 2);
+                resultPre.classList.add('success');
+
+            } catch (error) {
+                // 5. Display error result
+                const errorObject = {
+                    error: error.name,
+                    message: error.message
+                };
+                resultPre.textContent = JSON.stringify(errorObject, null, 2);
+                resultPre.classList.add('error');
+            }
+        });
+
+        // Trigger a click on load for an initial demo
+        document.addEventListener('DOMContentLoaded', () => {
+            getPredictionBtn.click();
+        });
+
+    </script>
+
+</body>
+</html>
