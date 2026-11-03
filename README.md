@@ -1,5 +1,7 @@
 # Northern Logistics API JavaScript SDK
 
+> Northern Logistics is a fictional company; the API responses are mocked.
+
 This SDK provides a simple and convenient way to interact with the Northern Logistics API from your JavaScript applications.
 
 ## Interactive Sandbox
